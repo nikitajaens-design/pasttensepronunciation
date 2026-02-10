@@ -1,0 +1,810 @@
+index.html
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ejercicio de Pronunciación - Verbos Regulares</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap');
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: #333;
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+        
+        h1 {
+            text-align: center;
+            color: #764ba2;
+            margin-bottom: 10px;
+            font-size: 2em;
+        }
+        
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 1.1em;
+        }
+        
+        .rules-section {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 30px;
+            border-left: 5px solid #667eea;
+        }
+        
+        .rules-section h2 {
+            color: #667eea;
+            margin-bottom: 15px;
+            font-size: 1.3em;
+        }
+        
+        .rule {
+            margin: 10px 0;
+            padding: 10px;
+            background: white;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        
+        .sound-badge {
+            display: inline-block;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-weight: bold;
+            font-size: 1.2em;
+            flex-shrink: 0;
+        }
+        
+        .badge-t { background: #ff6b6b; color: white; }
+        .badge-d { background: #4ecdc4; color: white; }
+        .badge-id { background: #45b7d1; color: white; }
+        
+        .exercise-card {
+            background: #fff;
+            border: 2px solid #e0e0e0;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 20px;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .exercise-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+        
+        .verb-display {
+            font-size: 2.5em;
+            text-align: center;
+            color: #764ba2;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+        
+        .phonetic {
+            text-align: center;
+            color: #888;
+            font-size: 1.2em;
+            margin-bottom: 20px;
+            font-family: 'Courier New', monospace;
+        }
+        
+        .question {
+            text-align: center;
+            font-size: 1.1em;
+            color: #555;
+            margin-bottom: 20px;
+            font-weight: 600;
+        }
+        
+        .options {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+        }
+        
+        .option-btn {
+            padding: 20px 40px;
+            border: 3px solid #ddd;
+            background: white;
+            border-radius: 50px;
+            font-size: 1.5em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            min-width: 100px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            color: #333;
+        }
+        
+        .option-btn:hover:not(:disabled) {
+            transform: scale(1.05);
+            border-color: #667eea;
+            box-shadow: 0 6px 12px rgba(0,0,0,0.15);
+        }
+        
+        .option-btn:disabled {
+            cursor: not-allowed;
+            opacity: 0.7;
+        }
+        
+        .option-btn.selected {
+            border-color: #667eea;
+            background: #667eea;
+            color: white;
+        }
+        
+        .option-btn.correct {
+            border-color: #2ecc71;
+            background: #2ecc71;
+            color: white;
+            animation: pulse 0.5s;
+        }
+        
+        .option-btn.incorrect {
+            border-color: #e74c3c;
+            background: #e74c3c;
+            color: white;
+            animation: shake 0.5s;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+        
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            75% { transform: translateX(10px); }
+        }
+        
+        .self-assessment {
+            display: none;
+            margin-top: 20px;
+            padding: 20px;
+            background: #f0f8ff;
+            border-radius: 10px;
+            text-align: center;
+            animation: fadeIn 0.5s;
+            border: 2px solid #667eea;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .self-assessment.show {
+            display: block;
+        }
+        
+        .rating-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 15px;
+            flex-wrap: wrap;
+        }
+        
+        .rating-btn {
+            padding: 12px 24px;
+            border: 2px solid #ddd;
+            background: white;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 1em;
+            font-weight: 600;
+            color: #333;
+        }
+        
+        .rating-btn:hover {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+            transform: translateY(-2px);
+        }
+        
+        .rating-btn.selected {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+        }
+        
+        .feedback {
+            margin-top: 15px;
+            padding: 15px;
+            border-radius: 10px;
+            font-weight: 600;
+            display: none;
+            text-align: center;
+            font-size: 1.1em;
+        }
+        
+        .feedback.show {
+            display: block;
+            animation: fadeIn 0.3s;
+        }
+        
+        .feedback.correct-feedback {
+            background: #d4edda;
+            color: #155724;
+            border: 2px solid #c3e6cb;
+        }
+        
+        .feedback.incorrect-feedback {
+            background: #f8d7da;
+            color: #721c24;
+            border: 2px solid #f5c6cb;
+        }
+        
+        .progress-bar {
+            width: 100%;
+            height: 10px;
+            background: #e0e0e0;
+            border-radius: 5px;
+            margin-bottom: 30px;
+            overflow: hidden;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            width: 0%;
+            transition: width 0.5s ease;
+        }
+        
+        .stats {
+            display: flex;
+            justify-content: space-around;
+            margin-top: 30px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 15px;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+        
+        .stat-item {
+            text-align: center;
+            flex: 1;
+            min-width: 100px;
+        }
+        
+        .stat-number {
+            font-size: 2em;
+            font-weight: bold;
+            color: #764ba2;
+        }
+        
+        .stat-label {
+            color: #666;
+            font-size: 0.9em;
+        }
+        
+        .hidden {
+            display: none !important;
+        }
+        
+        .completion-message {
+            text-align: center;
+            padding: 40px;
+            display: none;
+        }
+        
+        .completion-message.show {
+            display: block;
+            animation: fadeIn 1s;
+        }
+        
+        .trophy {
+            font-size: 4em;
+            margin-bottom: 20px;
+        }
+        
+        .restart-btn {
+            margin-top: 20px;
+            padding: 15px 40px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 50px;
+            font-size: 1.1em;
+            cursor: pointer;
+            transition: transform 0.3s;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+        
+        .restart-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.6);
+        }
+        
+        .tip-box {
+            background: #fff3cd;
+            border-left: 5px solid #ffc107;
+            padding: 15px;
+            margin-top: 15px;
+            border-radius: 0 10px 10px 0;
+            display: none;
+            text-align: left;
+        }
+        
+        .tip-box.show {
+            display: block;
+            animation: fadeIn 0.3s;
+        }
+        
+        .audio-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 1.1em;
+            margin: 0 auto 20px auto;
+            display: block;
+            transition: all 0.3s;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        
+        .audio-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 6px 12px rgba(0,0,0,0.2);
+        }
+        
+        .audio-btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+        
+        .start-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 20px 50px;
+            border-radius: 50px;
+            font-size: 1.3em;
+            cursor: pointer;
+            margin: 30px auto;
+            display: block;
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+            transition: all 0.3s;
+        }
+        
+        .start-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.6);
+        }
+        
+        .welcome-screen {
+            text-align: center;
+            padding: 40px 20px;
+        }
+        
+        .welcome-screen h2 {
+            color: #764ba2;
+            margin-bottom: 20px;
+            font-size: 1.8em;
+        }
+        
+        .welcome-screen p {
+            color: #666;
+            font-size: 1.1em;
+            line-height: 1.6;
+            margin-bottom: 30px;
+        }
+        
+        .instruction-list {
+            text-align: left;
+            max-width: 500px;
+            margin: 0 auto 30px auto;
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 15px;
+        }
+        
+        .instruction-list li {
+            margin: 10px 0;
+            color: #555;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎯 Pronunciación de Verbos Regulares</h1>
+        <p class="subtitle">Practica la terminación -ed en pasado: /t/, /d/ o /ɪd/</p>
+        
+        <div class="progress-bar">
+            <div class="progress-fill" id="progressFill"></div>
+        </div>
+        
+        <div class="rules-section">
+            <h2>📚 Reglas de Pronunciación</h2>
+            <div class="rule">
+                <span class="sound-badge badge-t">/t/</span>
+                <span>Después de sonidos sordos: <strong>p, k, s, sh, ch, f, th</strong> (walked, watched, washed)</span>
+            </div>
+            <div class="rule">
+                <span class="sound-badge badge-d">/d/</span>
+                <span>Después de sonidos sonoros: <strong>b, g, v, z, j, th, m, n, ng, l, r, w, y</strong> (played, cleaned, opened)</span>
+            </div>
+            <div class="rule">
+                <span class="sound-badge badge-id">/ɪd/</span>
+                <span>Después de <strong>t</strong> o <strong>d</strong> (wanted, needed, decided)</span>
+            </div>
+        </div>
+        
+        <div id="exerciseContainer">
+            <div class="welcome-screen">
+                <h2>👋 ¡Bienvenida!</h2>
+                <p>Este ejercicio te ayudará a practicar la pronunciación correcta de los verbos regulares en pasado.</p>
+                
+                <div class="instruction-list">
+                    <ol>
+                        <li>Escucha la pronunciación del verbo</li>
+                        <li>Selecciona el sonido correcto: /t/, /d/ o /ɪd/</li>
+                        <li>Repite en voz alta el verbo</li>
+                        <li>Califica tu propia pronunciación</li>
+                    </ol>
+                </div>
+                
+                <button class="start-btn" onclick="startExercise()">Comenzar Ejercicio 🚀</button>
+            </div>
+        </div>
+        
+        <div class="completion-message" id="completionMessage">
+            <div class="trophy">🏆</div>
+            <h2>¡Excelente trabajo!</h2>
+            <p>Has completado todos los ejercicios</p>
+            <div class="stats" id="finalStats"></div>
+            <button class="restart-btn" onclick="restartExercise()">Volver a practicar</button>
+        </div>
+        
+        <div class="stats" id="currentStats" style="display: none;">
+            <div class="stat-item">
+                <div class="stat-number" id="correctCount">0</div>
+                <div class="stat-label">Correctas</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-number" id="totalCount">0</div>
+                <div class="stat-label">Total</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-number" id="pronunciationScore">0%</div>
+                <div class="stat-label">Pronunciación</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const verbs = [
+            { base: "walk", past: "walked", phonetic: "/wɔːkt/", sound: "t", soundType: "sordo" },
+            { base: "play", past: "played", phonetic: "/pleɪd/", sound: "d", soundType: "sonoro" },
+            { base: "want", past: "wanted", phonetic: "/ˈwɒntɪd/", sound: "id", soundType: "t/d" },
+            { base: "watch", past: "watched", phonetic: "/wɒtʃt/", sound: "t", soundType: "sordo" },
+            { base: "clean", past: "cleaned", phonetic: "/kliːnd/", sound: "d", soundType: "sonoro" },
+            { base: "need", past: "needed", phonetic: "/ˈniːdɪd/", sound: "id", soundType: "t/d" },
+            { base: "wash", past: "washed", phonetic: "/wɒʃt/", sound: "t", soundType: "sordo" },
+            { base: "open", past: "opened", phonetic: "/ˈəʊpənd/", sound: "d", soundType: "sonoro" },
+            { base: "decide", past: "decided", phonetic: "/dɪˈsaɪdɪd/", sound: "id", soundType: "t/d" },
+            { base: "cook", past: "cooked", phonetic: "/kʊkt/", sound: "t", soundType: "sordo" },
+            { base: "call", past: "called", phonetic: "/kɔːld/", sound: "d", soundType: "sonoro" },
+            { base: "visit", past: "visited", phonetic: "/ˈvɪzɪtɪd/", sound: "id", soundType: "t/d" },
+            { base: "ask", past: "asked", phonetic: "/ɑːskt/", sound: "t", soundType: "sordo" },
+            { base: "love", past: "loved", phonetic: "/lʌvd/", sound: "d", soundType: "sonoro" },
+            { base: "start", past: "started", phonetic: "/ˈstɑːtɪd/", sound: "id", soundType: "t/d" }
+        ];
+        
+        let currentIndex = 0;
+        let correctAnswers = 0;
+        let pronunciationRatings = [];
+        let currentSelection = null;
+        let isAnswering = false;
+        
+        function shuffleArray(array) {
+            const newArray = [...array];
+            for (let i = newArray.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [newArray[i], newArray[j]] = [newArray[j], newArray[i]];
+            }
+            return newArray;
+        }
+        
+        let shuffledVerbs = [];
+        
+        function startExercise() {
+            shuffledVerbs = shuffleArray(verbs);
+            currentIndex = 0;
+            correctAnswers = 0;
+            pronunciationRatings = [];
+            currentSelection = null;
+            isAnswering = false;
+            
+            document.getElementById('currentStats').style.display = 'flex';
+            updateStats();
+            showVerb();
+        }
+        
+        function showVerb() {
+            const container = document.getElementById('exerciseContainer');
+            
+            if (currentIndex >= shuffledVerbs.length) {
+                showCompletion();
+                return;
+            }
+            
+            const verb = shuffledVerbs[currentIndex];
+            const progress = ((currentIndex) / shuffledVerbs.length) * 100;
+            document.getElementById('progressFill').style.width = progress + '%';
+            
+            container.innerHTML = `
+                <div class="exercise-card" id="card${currentIndex}">
+                    <div class="verb-display">${verb.past}</div>
+                    <div class="phonetic">${verb.phonetic}</div>
+                    
+                    <button class="audio-btn" onclick="speak('${verb.past}')" id="audioBtn">
+                        🔊 Escuchar pronunciación
+                    </button>
+                    
+                    <p class="question">¿Qué sonido tiene la terminación <strong>-ed</strong>?</p>
+                    
+                    <div class="options">
+                        <button class="option-btn" onclick="selectOption('t', this)" data-sound="t" style="border-color: #ff6b6b; color: #ff6b6b;">/t/</button>
+                        <button class="option-btn" onclick="selectOption('d', this)" data-sound="d" style="border-color: #4ecdc4; color: #4ecdc4;">/d/</button>
+                        <button class="option-btn" onclick="selectOption('id', this)" data-sound="id" style="border-color: #45b7d1; color: #45b7d1;">/ɪd/</button>
+                    </div>
+                    
+                    <div class="feedback" id="feedback"></div>
+                    
+                    <div class="self-assessment" id="selfAssessment">
+                        <p><strong>¿Cómo calificas tu pronunciación?</strong></p>
+                        <p style="font-size: 0.9em; color: #666; margin-top: 5px;">Escucha el audio, repite en voz alta y evalúate:</p>
+                        <div class="rating-buttons">
+                            <button class="rating-btn" onclick="ratePronunciation(1, this)">😰 Difícil</button>
+                            <button class="rating-btn" onclick="ratePronunciation(2, this)">😐 Regular</button>
+                            <button class="rating-btn" onclick="ratePronunciation(3, this)">😊 Bien</button>
+                            <button class="rating-btn" onclick="ratePronunciation(4, this)">🌟 Perfecto</button>
+                        </div>
+                    </div>
+                    
+                    <div class="tip-box" id="tipBox">
+                        <strong>💡 Tip:</strong> <span id="tipText"></span>
+                    </div>
+                    
+                    <button class="restart-btn hidden" id="nextBtn" onclick="nextVerb()" style="margin-top: 20px;">
+                        Siguiente verbo →
+                    </button>
+                </div>
+            `;
+            
+            isAnswering = false;
+        }
+        
+        function speak(text) {
+            if (!('speechSynthesis' in window)) {
+                alert('Tu navegador no soporta audio. Usa Chrome, Safari o Edge.');
+                return;
+            }
+            
+            window.speechSynthesis.cancel();
+            
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.lang = 'en-US';
+            utterance.rate = 0.7;
+            utterance.pitch = 1;
+            
+            const btn = document.getElementById('audioBtn');
+            if (btn) {
+                btn.disabled = true;
+                btn.textContent = '🔊 Reproduciendo...';
+            }
+            
+            utterance.onend = () => {
+                if (btn) {
+                    btn.disabled = false;
+                    btn.textContent = '🔊 Escuchar pronunciación';
+                }
+            };
+            
+            utterance.onerror = (event) => {
+                console.error('Error de síntesis:', event.error);
+                if (btn) {
+                    btn.disabled = false;
+                    btn.textContent = '🔊 Escuchar pronunciación';
+                }
+                if (event.error === 'not-allowed') {
+                    alert('Haz clic en el botón de audio para escuchar la pronunciación');
+                }
+            };
+            
+            setTimeout(() => {
+                window.speechSynthesis.speak(utterance);
+            }, 100);
+        }
+        
+        function selectOption(sound, btn) {
+            if (isAnswering) return;
+            
+            isAnswering = true;
+            currentSelection = sound;
+            const verb = shuffledVerbs[currentIndex];
+            const correct = sound === verb.sound;
+            const feedback = document.getElementById('feedback');
+            const tipBox = document.getElementById('tipBox');
+            const tipText = document.getElementById('tipText');
+            const selfAssessment = document.getElementById('selfAssessment');
+            
+            document.querySelectorAll('.option-btn').forEach(b => {
+                b.disabled = true;
+                if (b.dataset.sound === verb.sound) {
+                    b.classList.add('correct');
+                    b.style.color = 'white';
+                }
+            });
+            
+            if (correct) {
+                btn.classList.add('correct');
+                btn.style.color = 'white';
+                feedback.className = 'feedback show correct-feedback';
+                feedback.innerHTML = `✅ ¡Correcto! "${verb.past}" se pronuncia con /${verb.sound}/`;
+                correctAnswers++;
+                
+                tipText.textContent = getTip(verb);
+                tipBox.classList.add('show');
+            } else {
+                btn.classList.add('incorrect');
+                btn.style.color = 'white';
+                feedback.className = 'feedback show incorrect-feedback';
+                feedback.innerHTML = `❌ No exacto. "${verb.past}" se pronuncia /${verb.phonetic}/ con sonido /${verb.sound}/`;
+                
+                tipText.textContent = getErrorExplanation(verb, sound);
+                tipBox.classList.add('show');
+            }
+            
+            selfAssessment.classList.add('show');
+            updateStats();
+            
+            setTimeout(() => {
+                selfAssessment.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            }, 300);
+        }
+        
+        function getTip(verb) {
+            const tips = {
+                't': `La terminación de "${verb.base}" termina en sonido ${verb.soundType} (${verb.base.endsWith('k') ? 'k' : verb.base.endsWith('ch') ? 'ch' : verb.base.endsWith('sh') ? 'sh' : 's, p, f, etc.'}), por eso se pronuncia /t/.`,
+                'd': `La terminación de "${verb.base}" termina en sonido ${verb.soundType} (vocal o consonante sonora como l, n, v), por eso se pronuncia /d/.`,
+                'id': `"${verb.base}" termina en ${verb.base.endsWith('t') ? 't' : 'd'}, por lo que se añade una sílaba extra /ɪd/.`
+            };
+            return tips[verb.sound];
+        }
+        
+        function getErrorExplanation(verb, selectedSound) {
+            if (selectedSound === 'id' && verb.sound !== 'id') {
+                return `Solo se usa /ɪd/ cuando el verbo termina en T o D. "${verb.base}" termina en "${verb.base.slice(-1)}", así que es /${verb.sound}/.`;
+            } else if (selectedSound !== 'id' && verb.sound === 'id') {
+                return `"${verb.base}" termina en ${verb.base.endsWith('t') ? 'T' : 'D'}, por eso DEBES pronunciar /ɪd/ como sílaba extra.`;
+            } else {
+                return `Recuerda: ${verb.soundType === 'sordo' ? 'después de sonidos sordos (p, k, s, etc.)' : 'después de sonidos sonoros (vocales, n, l, etc.)'} se pronuncia /${verb.sound}/.`;
+            }
+        }
+        
+        function ratePronunciation(rating, btn) {
+            document.querySelectorAll('.rating-btn').forEach(b => b.classList.remove('selected'));
+            btn.classList.add('selected');
+            
+            pronunciationRatings.push(rating);
+            
+            const nextBtn = document.getElementById('nextBtn');
+            nextBtn.classList.remove('hidden');
+            
+            updateStats();
+            
+            setTimeout(() => {
+                nextBtn.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            }, 200);
+        }
+        
+        function nextVerb() {
+            currentIndex++;
+            currentSelection = null;
+            isAnswering = false;
+            showVerb();
+            document.querySelector('.container').scrollIntoView({ behavior: 'smooth' });
+        }
+        
+        function updateStats() {
+            document.getElementById('correctCount').textContent = correctAnswers;
+            document.getElementById('totalCount').textContent = currentIndex + (isAnswering ? 1 : 0);
+            
+            const avgRating = pronunciationRatings.length > 0 
+                ? (pronunciationRatings.reduce((a, b) => a + b, 0) / pronunciationRatings.length * 25).toFixed(0)
+                : 0;
+            document.getElementById('pronunciationScore').textContent = avgRating + '%';
+        }
+        
+        function showCompletion() {
+            document.getElementById('exerciseContainer').innerHTML = '';
+            document.getElementById('currentStats').style.display = 'none';
+            document.getElementById('completionMessage').classList.add('show');
+            document.getElementById('progressFill').style.width = '100%';
+            
+            const avgPronunciation = pronunciationRatings.length > 0
+                ? (pronunciationRatings.reduce((a, b) => a + b, 0) / pronunciationRatings.length).toFixed(1)
+                : 0;
+            
+            let message = '';
+            let emoji = '';
+            if (avgPronunciation >= 3.5) {
+                message = '¡Excelente pronunciación! 🌟';
+                emoji = '🏆';
+            } else if (avgPronunciation >= 2.5) {
+                message = '¡Buen trabajo! Sigue practicando 💪';
+                emoji = '⭐';
+            } else {
+                message = 'Sigue practicando, ¡lo harás mejor! 📚';
+                emoji = '📖';
+            }
+            
+            document.getElementById('finalStats').innerHTML = `
+                <div class="stat-item">
+                    <div class="stat-number">${correctAnswers}/${shuffledVerbs.length}</div>
+                    <div class="stat-label">Respuestas correctas</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number">${avgPronunciation}/4</div>
+                    <div class="stat-label">Promedio pronunciación</div>
+                </div>
+            `;
+            
+            document.querySelector('.completion-message h2').textContent = message;
+            document.querySelector('.trophy').textContent = emoji;
+        }
+        
+        function restartExercise() {
+            document.getElementById('completionMessage').classList.remove('show');
+            document.getElementById('currentStats').style.display = 'flex';
+            startExercise();
+        }
+        
+        if ('speechSynthesis' in window) {
+            window.speechSynthesis.getVoices();
+            window.speechSynthesis.onvoiceschanged = () => {
+                window.speechSynthesis.getVoices();
+            };
+        }
+    </script>
+</body>
+</html>
